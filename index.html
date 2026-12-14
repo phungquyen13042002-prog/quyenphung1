@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Chấm Công" />
+  <title>Chấm Công & Lương (Mobile)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --amber: #d97706;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); padding-bottom: 48px; }
+    .container { max-width: 1180px; margin: 0 auto; }
+    h1 { margin: 0 0 4px; font-size: 21px; }
+    .subtitle { color: var(--muted); margin-bottom: 14px; font-size: 13px; line-height: 1.45; }
+
+    .alert-banner {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      line-height: 1.45;
+    }
+    .alert-banner.warn { display: block; background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+    .alert-banner.over { display: block; background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+
+    /* Thanh chấm công 1 chạm tối ưu touch */
+    .quick-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .clock-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .clock-time { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--primary); }
+    .clock-date { font-size: 13px; color: var(--muted); }
+    .quick-status {
+      font-size: 13px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      line-height: 1.45;
+    }
+    .quick-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .grid { display: grid; grid-template-columns: 380px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      margin-bottom: 16px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 15px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+
+    .form-row { margin-bottom: 11px; }
+    .form-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #334155; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 15px; /* >= 15px tránh iOS tự zoom khi focus */
+      background: #fff;
+    }
+    input[readonly] { background: #f8fafc; color: #334155; }
+    textarea { min-height: 70px; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; }
+
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 44px;
+    }
+    button:hover { background: var(--primary-hover); }
+    button.checkin { background: var(--success); font-size: 15px; min-height: 50px; }
+    button.checkin:hover { background: #15803d; }
+    button.checkout { background: var(--amber); font-size: 15px; min-height: 50px; }
+    button.checkout:hover { background: #b45309; }
+    button.secondary { background: #e2e8f0; color: #1e293b; }
+    button.secondary:hover { background: #cbd5e1; }
+    button.danger { background: #fee2e2; color: var(--danger); padding: 6px 10px; font-size: 12px; min-height: 34px; }
+    button.danger:hover { background: #fecaca; }
+
+    .formula-box {
+      background: #f8fafc;
+      border-left: 3px solid var(--primary);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #334155;
+      margin-bottom: 12px;
+      line-height: 1.55;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .summary-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .stat {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .stat .label { font-size: 12px; color: var(--muted); }
+    .stat .val { font-size: 16px; font-weight: 800; margin-top: 4px; color: var(--primary); word-break: break-word; }
+    .stat.ot .val { color: var(--amber); }
+    .stat.deduct .val { color: var(--danger); }
+    .stat.net .val { color: var(--success); font-size: 18px; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge.normal { background: #e0f2fe; color: #0369a1; }
+    .badge.sunday { background: #fef3c7; color: #92400e; }
+    .badge.holiday { background: #fce7f3; color: #9d174d; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 580px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { background: #f8fafc; color: #475569; font-weight: 700; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .actions-bar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .backup-note { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Chấm Công & Tính Lương</h1>
+    <div class="subtitle">1 chạm lấy giờ thực • Tự động phân loại Thường/CN/Lễ • Lưu nhiều tháng & sao lưu JSON an toàn.</div>
+
+    <div id="otAlertBanner" class="alert-banner"></div>
+
+    <!-- CHẤM CÔNG 1 CHẠM -->
+    <div class="quick-bar">
+      <div class="clock-top">
+        <div class="clock-time" id="liveClock">--:--:--</div>
+        <div class="clock-date" id="liveDate">Đang tải...</div>
+      </div>
+      <div class="quick-status" id="todayShiftStatus">
+        Hôm nay chưa có dữ liệu chấm công.
+      </div>
+      <div class="quick-btns">
+        <button type="button" class="checkin" id="btnCheckIn">Chấm công vào</button>
+        <button type="button" class="checkout" id="btnCheckOut">Tan làm (Check-out)</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- CỘT TRÁI -->
+      <div>
+        <div class="card">
+          <h2>1. Tổng hợp tháng & Tiền thực nhận</h2>
+          <div class="actions-bar">
+            <label for="monthFilter" style="margin: 0;">Chọn tháng xem:</label>
+            <input type="month" id="monthFilter" style="width: auto; font-size: 14px; padding: 7px 10px;" />
+          </div>
+          <div class="summary-grid" id="summaryGrid"></div>
+        </div>
+
+        <div class="card">
+          <h2>2. Sao lưu & Khôi phục (Chống mất dữ liệu)</h2>
+          <div class="form-2col">
+            <button type="button" class="secondary" id="exportJsonBtn">Tải bản sao lưu (.json)</button>
+            <button type="button" class="secondary" id="importJsonBtn">Khôi phục từ file</button>
+          </div>
+          <input type="file" id="importJsonFile" accept="application/json,.json" style="display: none;" />
+          <div class="backup-note" id="backupMetaText">
+            Dữ liệu mọi tháng đang lưu tự động trên máy. Nên tải file <strong>.json</strong> vào cuối mỗi tháng để lưu trên Google Drive / iCloud.
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>3. Nhập / sửa thủ công ngày công</h2>
+          <form id="logForm">
+            <div class="form-2col">
+              <div class="form-row">
+                <label>Ngày làm việc</label>
+                <input type="date" id="logDate" required />
+              </div>
+              <div class="form-row">
+                <label>Loại ngày tự động</label>
+                <input type="text" id="autoDayPreview" readonly />
+              </div>
+            </div>
+            <div class="form-2col">
+              <div class="form-row">
+                <label>Giờ vào</label>
+                <input type="time" id="checkIn" required />
+              </div>
+              <div class="form-row">
+                <label>Giờ ra</label>
+                <input type="time" id="checkOut" required />
+              </div>
+            </div>
+            <button type="submit" style="width: 100%;">+ Lưu bản ghi ngày công</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>4. Cấu hình lương, BHXH & tăng ca</h2>
+          <div class="form-2col">
+            <div class="form-row">
+              <label>Lương cơ bản (VNĐ)</label>
+              <input type="number" id="baseSalary" step="100000" />
+            </div>
+            <div class="form-row">
+              <label>Phụ cấp cố định/tháng</label>
+              <input type="number" id="allowance" step="50000" />
+            </div>
+          </div>
+          <div class="form-2col">
+            <div class="form-row">
+              <label>Ngày công chuẩn/tháng</label>
+              <input type="number" id="stdDays" min="1" max="31" />
+            </div>
+            <div class="form-row">
+              <label>Giờ chuẩn/ngày</label>
+              <input type="number" id="stdHours" min="1" max="24" />
+            </div>
+          </div>
+          <div class="form-2col">
+            <div class="form-row">
+              <label>Lương đóng BHXH (VNĐ)</label>
+              <input type="number" id="insuranceBase" step="100000" />
+            </div>
+            <div class="form-row">
+              <label>Tỷ lệ trừ BHXH (%)</label>
+              <input type="number" id="insuranceRate" step="0.5" min="0" max="100" />
+            </div>
+          </div>
+          <div class="form-2col">
+            <div class="form-row">
+              <label>Giờ vào ca chuẩn</label>
+              <input type="time" id="defShiftStart" />
+            </div>
+            <div class="form-row">
+              <label>Giờ tan ca chuẩn</label>
+              <input type="time" id="defShiftEnd" />
+            </div>
+          </div>
+          <div class="form-2col">
+            <div class="form-row">
+              <label>Nghỉ trưa ngày thường (phút)</label>
+              <input type="number" id="defBreakMins" min="0" />
+            </div>
+            <div class="form-row">
+              <label>Giới hạn OT/tháng (giờ)</label>
+              <input type="number" id="otMonthlyLimit" min="1" step="1" />
+            </div>
+          </div>
+          <div class="form-row">
+            <label>Danh sách ngày lễ (YYYY-MM-DD, cách nhau dấu phẩy)</label>
+            <textarea id="holidayDatesInput"></textarea>
+          </div>
+          <div class="formula-box" id="formulaSummaryBox"></div>
+          <button type="button" id="saveConfigBtn" style="width: 100%;">Lưu cấu hình</button>
+        </div>
+      </div>
+
+      <!-- CỘT PHẢI: BẢNG CHI TIẾT TỪNG NGÀY -->
+      <div>
+        <div class="card">
+          <div class="actions-bar">
+            <h2 style="margin: 0; border: none; padding: 0;">5. Chi tiết từng ngày</h2>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="secondary" id="exportCsvBtn">Xuất CSV</button>
+              <button type="button" class="danger" id="clearMonthBtn">Xóa tháng này</button>
+            </div>
+          </div>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ngày</th>
+                  <th>Loại ngày</th>
+                  <th>Vào - Ra</th>
+                  <th class="num">Giờ chuẩn</th>
+                  <th class="num">Giờ OT (30p)</th>
+                  <th class="num">Tiền OT</th>
+                  <th class="num">Tổng ngày</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="logsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "personal_salary_ot_tracker_mobile_v1";
+    const MAX_INSURANCE_SALARY_2026 = 50600000;
+
+    const DEFAULT_HOLIDAYS_2026 = [
+      "2026-01-01",
+      "2026-02-16", "2026-02-17", "2026-02-18", "2026-02-19", "2026-02-20",
+      "2026-04-26", "2026-04-30", "2026-05-01",
+      "2026-09-01", "2026-09-02",
+      "2026-11-24"
+    ];
+
+    const defaultState = {
+      config: {
+        baseSalary: 18000000,
+        allowance: 1000000,
+        stdDays: 22,
+        stdHours: 8,
+        insuranceBase: 18000000,
+        insuranceRate: 10.5,
+        defShiftStart: "08:00",
+        defShiftEnd: "17:00",
+        defBreakMins: 60,
+        otMonthlyLimit: 133,
+        holidayDates: DEFAULT_HOLIDAYS_2026,
+      },
+      logs: [],
+      lastBackupAt: null,
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          config: { ...defaultState.config, ...(parsed.config || {}) },
+          logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+          lastBackupAt: parsed.lastBackupAt || null,
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        alert("Bộ nhớ trình duyệt đầy hoặc bị chặn. Hãy bấm 'Tải bản sao lưu (.json)' ngay!");
+      }
+    }
+
+    function toMinutes(timeStr) {
+      const [h, m] = timeStr.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function formatVND(num) {
+      return Math.round(num).toLocaleString("vi-VN") + " đ";
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getCurrentMonthISO() {
+      return getTodayISO().slice(0, 7);
+    }
+
+    function getNowHHMM() {
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2, "0");
+      const m = String(now.getMinutes()).padStart(2, "0");
+      return `${h}:${m}`;
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("liveClock").textContent = now.toLocaleTimeString("vi-VN", { hour12: false });
+      document.getElementById("liveDate").textContent = now.toLocaleDateString("vi-VN", {
+        weekday: "long",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      });
+    }
+
+    function classifyDate(dateStr, holidayList) {
+      if (!dateStr) return "normal";
+      const holidaysSet = new Set((holidayList || []).map((s) => s.trim()).filter(Boolean));
+      if (holidaysSet.has(dateStr)) return "holiday";
+
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dayOfWeek = new Date(y, m - 1, d).getDay();
+      if (dayOfWeek === 0) return "sunday";
+      return "normal";
+    }
+
+    function getDayTypeLabel(type) {
+      if (type === "holiday") return "Ngày lễ (300%)";
+      if (type === "sunday") return "Chủ nhật (200%)";
+      return "Ngày thường (150%)";
+    }
+
+    function roundOtMinutesToHalfHours(otMinutes) {
+      if (otMinutes <= 0) return 0;
+      return Math.floor(otMinutes / 30) * 0.5;
+    }
+
+    function getLunchOverlapMinutes(startMin, endMin) {
+      const lunchStart = 12 * 60;
+      const lunchEnd = 13 * 60;
+      const overlapStart = Math.max(startMin, lunchStart);
+      const overlapEnd = Math.min(endMin, lunchEnd);
+      return Math.max(0, overlapEnd - overlapStart);
+    }
+
+    function calculateDay(log, cfg) {
+      const hourlyRate = cfg.baseSalary / (cfg.stdDays * cfg.stdHours);
+      const dayType = classifyDate(log.date, cfg.holidayDates);
+
+      const sEnd = toMinutes(cfg.defShiftEnd);
+      const cIn = toMinutes(log.checkIn);
+      let cOut = toMinutes(log.checkOut || log.checkIn);
+      if (cOut < cIn) cOut += 1440;
+
+      let regHours = 0;
+      let otHours = 0;
+      let otMultiplier = 1.5;
+
+      if (dayType === "normal") {
+        const effectiveEndForReg = Math.min(cOut, Math.max(sEnd, 17 * 60));
+        const rawRegMins = Math.max(0, effectiveEndForReg - cIn);
+        const lunchMins = getLunchOverlapMinutes(cIn, effectiveEndForReg);
+        regHours = Math.max(0, (rawRegMins - lunchMins) / 60);
+
+        const otStart = 17 * 60;
+        const rawOtMins = cOut > otStart ? cOut - otStart : 0;
+        otHours = roundOtMinutesToHalfHours(rawOtMins);
+        otMultiplier = 1.5;
+      } else {
+        const otStart = 8 * 60;
+        const rawSpanMins = cOut > otStart ? cOut - otStart : 0;
+        const lunchDeductMins = getLunchOverlapMinutes(Math.max(cIn, otStart), cOut) > 0 ? 60 : 0;
+        const netOtMins = Math.max(0, rawSpanMins - lunchDeductMins);
+
+        regHours = 0;
+        otHours = roundOtMinutesToHalfHours(netOtMins);
+        otMultiplier = dayType === "holiday" ? 3.0 : 2.0;
+      }
+
+      const regPay = regHours * hourlyRate;
+      const otPay = otHours * hourlyRate * otMultiplier;
+
+      return {
+        dayType,
+        regHours,
+        otHours,
+        otMultiplier,
+        regPay,
+        otPay,
+        totalPay: regPay + otPay,
+      };
+    }
+
+    function calculateInsuranceDeduction(cfg) {
+      const cappedBase = Math.min(Math.max(0, Number(cfg.insuranceBase) || 0), MAX_INSURANCE_SALARY_2026);
+      const rate = Math.max(0, Number(cfg.insuranceRate) || 0) / 100;
+      return { cappedBase, deduction: cappedBase * rate };
+    }
+
+    function syncInputsFromConfig() {
+      const c = state.config;
+      document.getElementById("baseSalary").value = c.baseSalary;
+      document.getElementById("allowance").value = c.allowance;
+      document.getElementById("stdDays").value = c.stdDays;
+      document.getElementById("stdHours").value = c.stdHours;
+      document.getElementById("insuranceBase").value = c.insuranceBase;
+      document.getElementById("insuranceRate").value = c.insuranceRate;
+      document.getElementById("defShiftStart").value = c.defShiftStart;
+      document.getElementById("defShiftEnd").value = c.defShiftEnd;
+      document.getElementById("defBreakMins").value = c.defBreakMins;
+      document.getElementById("otMonthlyLimit").value = c.otMonthlyLimit;
+      document.getElementById("holidayDatesInput").value = (c.holidayDates || []).join(", ");
+
+      if (!document.getElementById("logDate").value) {
+        document.getElementById("logDate").value = getTodayISO();
+      }
+      if (!document.getElementById("monthFilter").value) {
+        document.getElementById("monthFilter").value = getCurrentMonthISO();
+      }
+      document.getElementById("checkIn").value = c.defShiftStart;
+      document.getElementById("checkOut").value = c.defShiftEnd;
+      updateAutoDayPreview();
+    }
+
+    function updateAutoDayPreview() {
+      const dVal = document.getElementById("logDate").value;
+      const type = classifyDate(dVal, state.config.holidayDates);
+      document.getElementById("autoDayPreview").value = getDayTypeLabel(type);
+    }
+
+    function render() {
+      const cfg = state.config;
+      const selectedMonth = document.getElementById("monthFilter").value || getCurrentMonthISO();
+      const monthLogs = state.logs
+        .filter((l) => l.date.startsWith(selectedMonth))
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      let sumOtHours = 0;
+      let sumRegPay = 0;
+      let sumOtPay = 0;
+
+      const tbody = document.getElementById("logsTbody");
+      tbody.innerHTML = "";
+
+      for (const log of monthLogs) {
+        const calc = calculateDay(log, cfg);
+        sumOtHours += calc.otHours;
+        sumRegPay += calc.regPay;
+        sumOtPay += calc.otPay;
+
+        const badgeClass = calc.dayType === "holiday" ? "holiday" : calc.dayType === "sunday" ? "sunday" : "normal";
+        const shortType = calc.dayType === "holiday" ? "Lễ (300%)" : calc.dayType === "sunday" ? "CN (200%)" : "Thường (150%)";
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${log.date}</td>
+          <td><span class="badge ${badgeClass}">${shortType}</span></td>
+          <td>${log.checkIn || "--:--"} - ${log.checkOut || "--:--"}</td>
+          <td class="num">${calc.regHours.toFixed(1)}h</td>
+          <td class="num"><strong>${calc.otHours.toFixed(1)}h</strong></td>
+          <td class="num">${formatVND(calc.otPay)}</td>
+          <td class="num"><strong>${formatVND(calc.totalPay)}</strong></td>
+          <td class="num"><button type="button" class="danger" data-id="${log.id}">Xóa</button></td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      const { cappedBase, deduction } = calculateInsuranceDeduction(cfg);
+      const grossTotal = sumRegPay + sumOtPay + Number(cfg.allowance || 0);
+      const netTakeHome = grossTotal - deduction;
+      const otLimit = Number(cfg.otMonthlyLimit) || 133;
+
+      const banner = document.getElementById("otAlertBanner");
+      banner.className = "alert-banner";
+      if (sumOtHours > otLimit) {
+        banner.classList.add("over");
+        banner.textContent = `CẢNH BÁO VƯỢT MỨC: Tổng tăng ca tháng ${selectedMonth} là ${sumOtHours.toFixed(1)}h / ${otLimit}h quy định (vượt ${(sumOtHours - otLimit).toFixed(1)}h).`;
+      } else if (sumOtHours >= otLimit * 0.9) {
+        banner.classList.add("warn");
+        banner.textContent = `CẢNH BÁO SẮP ĐẠT MỨC: Tổng tăng ca tháng ${selectedMonth} đã đạt ${sumOtHours.toFixed(1)}h / ${otLimit}h quy định (còn ${(otLimit - sumOtHours).toFixed(1)}h).`;
+      }
+
+      document.getElementById("formulaSummaryBox").innerHTML = `
+        <strong>Quy tắc OT & BHXH:</strong><br/>
+        • Ngày thường: OT sau 17:00, block 30p, hệ số 150%<br/>
+        • CN & Lễ: OT từ 08:00 (-1h nghỉ trưa), block 30p, hệ số 200% / 300%<br/>
+        • BHXH trừ: min(${formatVND(cfg.insuranceBase)}, ${formatVND(MAX_INSURANCE_SALARY_2026)}) × ${cfg.insuranceRate}% = <strong>${formatVND(deduction)}</strong>
+      `;
+
+      document.getElementById("summaryGrid").innerHTML = `
+        <div class="stat ot">
+          <div class="label">Tăng ca (${selectedMonth})</div>
+          <div class="val">${sumOtHours.toFixed(1)}h / ${otLimit}h</div>
+        </div>
+        <div class="stat">
+          <div class="label">Tiền OT / Lương+PC</div>
+          <div class="val">${formatVND(sumOtPay)} / ${formatVND(grossTotal)}</div>
+        </div>
+        <div class="stat deduct">
+          <div class="label">Trừ BHXH (${cfg.insuranceRate}%)</div>
+          <div class="val">-${formatVND(deduction)}</div>
+        </div>
+        <div class="stat net">
+          <div class="label">Tiền thực nhận</div>
+          <div class="val">${formatVND(netTakeHome)}</div>
+        </div>
+      `;
+
+      const today = getTodayISO();
+      const todayLog = state.logs.find((l) => l.date === today);
+      const todayType = getDayTypeLabel(classifyDate(today, cfg.holidayDates));
+      document.getElementById("todayShiftStatus").innerHTML = todayLog
+        ? `Hôm nay (${today} - <strong>${todayType}</strong>): Vào <strong>${todayLog.checkIn || "--:--"}</strong> — Ra <strong>${todayLog.checkOut || "Chưa check-out"}</strong>`
+        : `Hôm nay (${today} - <strong>${todayType}</strong>) chưa có dữ liệu chấm công.`;
+
+      const backupText = state.lastBackupAt
+        ? `Tổng lưu: <strong>${state.logs.length}</strong> ngày công • Sao lưu lần cuối: <strong>${state.lastBackupAt}</strong>.`
+        : `Tổng lưu: <strong>${state.logs.length}</strong> ngày công • Chưa có bản sao lưu file .json nào.`;
+      document.getElementById("backupMetaText").innerHTML =
+        `${backupText} Nên tải file <strong>.json</strong> lưu vào Google Drive / iCloud để không bao giờ mất dữ liệu.`;
+    }
+
+    document.getElementById("btnCheckIn").addEventListener("click", () => {
+      const today = getTodayISO();
+      const nowTime = getNowHHMM();
+      const existing = state.logs.find((l) => l.date === today);
+
+      if (existing) {
+        existing.checkIn = nowTime;
+      } else {
+        state.logs.push({
+          id: String(Date.now()),
+          date: today,
+          checkIn: nowTime,
+          checkOut: nowTime,
+        });
+      }
+      saveState();
+      render();
+    });
+
+    document.getElementById("btnCheckOut").addEventListener("click", () => {
+      const today = getTodayISO();
+      const nowTime = getNowHHMM();
+      const existing = state.logs.find((l) => l.date === today);
+
+      if (existing) {
+        existing.checkOut = nowTime;
+      } else {
+        state.logs.push({
+          id: String(Date.now()),
+          date: today,
+          checkIn: state.config.defShiftStart,
+          checkOut: nowTime,
+        });
+      }
+      saveState();
+      render();
+    });
+
+    document.getElementById("logDate").addEventListener("change", updateAutoDayPreview);
+    document.getElementById("monthFilter").addEventListener("change", render);
+
+    document.getElementById("saveConfigBtn").addEventListener("click", () => {
+      const holidays = document
+        .getElementById("holidayDatesInput")
+        .value.split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      state.config = {
+        baseSalary: Number(document.getElementById("baseSalary").value) || 0,
+        allowance: Number(document.getElementById("allowance").value) || 0,
+        stdDays: Number(document.getElementById("stdDays").value) || 22,
+        stdHours: Number(document.getElementById("stdHours").value) || 8,
+        insuranceBase: Number(document.getElementById("insuranceBase").value) || 0,
+        insuranceRate: Number(document.getElementById("insuranceRate").value) || 0,
+        defShiftStart: document.getElementById("defShiftStart").value || "08:00",
+        defShiftEnd: document.getElementById("defShiftEnd").value || "17:00",
+        defBreakMins: Number(document.getElementById("defBreakMins").value) || 60,
+        otMonthlyLimit: Number(document.getElementById("otMonthlyLimit").value) || 133,
+        holidayDates: holidays,
+      };
+      saveState();
+      updateAutoDayPreview();
+      render();
+      alert("Đã lưu cấu hình!");
+    });
+
+    document.getElementById("logForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const dateVal = document.getElementById("logDate").value;
+      const entry = {
+        id: String(Date.now()) + "-" + Math.random().toString(36).slice(2, 6),
+        date: dateVal,
+        checkIn: document.getElementById("checkIn").value,
+        checkOut: document.getElementById("checkOut").value,
+      };
+      const idx = state.logs.findIndex((l) => l.date === dateVal);
+      if (idx >= 0) {
+        state.logs[idx] = { ...state.logs[idx], ...entry };
+      } else {
+        state.logs.push(entry);
+      }
+      saveState();
+      render();
+    });
+
+    document.getElementById("logsTbody").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-id]");
+      if (!btn) return;
+      const id = btn.getAttribute("data-id");
+      state.logs = state.logs.filter((item) => item.id !== id);
+      saveState();
+      render();
+    });
+
+    document.getElementById("clearMonthBtn").addEventListener("click", () => {
+      const selectedMonth = document.getElementById("monthFilter").value || getCurrentMonthISO();
+      if (!confirm(`Xóa toàn bộ chấm công của tháng ${selectedMonth}? (Các tháng khác vẫn giữ nguyên)`)) return;
+      state.logs = state.logs.filter((l) => !l.date.startsWith(selectedMonth));
+      saveState();
+      render();
+    });
+
+    // Xuất bản sao lưu toàn bộ dữ liệu (.json)
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      state.lastBackupAt = new Date().toLocaleString("vi-VN");
+      saveState();
+      render();
+
+      const payload = JSON.stringify(state, null, 2);
+      const blob = new Blob([payload], { type: "application/json;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `sao-luu-cham-cong-${getTodayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Khôi phục dữ liệu từ file .json (gộp thông minh theo ngày để không mất dữ liệu đang có)
+    document.getElementById("importJsonBtn").addEventListener("click", () => {
+      document.getElementById("importJsonFile").click();
+    });
+
+    document.getElementById("importJsonFile").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(String(reader.result || "{}"));
+          if (!Array.isArray(imported.logs)) {
+            alert("File không đúng định dạng bản sao lưu chấm công.");
+            return;
+          }
+
+          if (imported.config) {
+            state.config = { ...state.config, ...imported.config };
+          }
+
+          const mergedByDate = new Map();
+          for (const item of state.logs) mergedByDate.set(item.date, item);
+          for (const item of imported.logs) {
+            if (item && item.date) mergedByDate.set(item.date, item);
+          }
+          state.logs = Array.from(mergedByDate.values());
+          saveState();
+          syncInputsFromConfig();
+          render();
+          alert(`Đã khôi phục thành công! Hiện có ${state.logs.length} ngày công.`);
+        } catch {
+          alert("Không thể đọc file JSON này.");
+        }
+        e.target.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const selectedMonth = document.getElementById("monthFilter").value || getCurrentMonthISO();
+      const monthLogs = state.logs
+        .filter((l) => l.date.startsWith(selectedMonth))
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      const rows = [["Ngay", "LoaiNgay", "GioVao", "GioRa", "GioChuan", "GioOT_30p", "TienOT", "TongNgay"]];
+      for (const log of monthLogs) {
+        const calc = calculateDay(log, state.config);
+        rows.push([
+          log.date,
+          calc.dayType,
+          log.checkIn,
+          log.checkOut,
+          calc.regHours.toFixed(2),
+          calc.otHours.toFixed(1),
+          Math.round(calc.otPay),
+          Math.round(calc.totalPay),
+        ]);
+      }
+      const csv = "\uFEFF" + rows.map((r) => r.join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `bang-cham-cong-${selectedMonth}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    syncInputsFromConfig();
+    render();
+  </script>
+</body>
+</html>
